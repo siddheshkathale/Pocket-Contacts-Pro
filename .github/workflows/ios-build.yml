@@ -31,11 +31,35 @@ jobs:
       - name: Install xcpretty
         run: gem install xcpretty
 
+      - name: Show repo structure
+        run: |
+          find . -maxdepth 3 \( -name "*.xcworkspace" -o -name "*.xcodeproj" -o -name "Podfile" \) \
+            -not -path "*/Pods/*" -not -path "*.xcodeproj/*"
+
+      - name: Install CocoaPods dependencies
+        run: |
+          PODFILE=$(find . -maxdepth 3 -name Podfile -not -path "*/Pods/*" | head -n 1)
+          if [ -n "$PODFILE" ]; then
+            cd "$(dirname "$PODFILE")"
+            pod install
+          else
+            echo "No Podfile found, skipping"
+          fi
+
       - name: Build & Test
         run: |
           set -o pipefail
+          WORKSPACE=$(find . -maxdepth 3 -name "*.xcworkspace" -not -path "*.xcodeproj/*" -not -path "*/Pods/*" | head -n 1)
+          if [ -n "$WORKSPACE" ]; then
+            TARGET=(-workspace "$WORKSPACE")
+          else
+            PROJECT=$(find . -maxdepth 3 -name "*.xcodeproj" -not -path "*/Pods/*" | head -n 1)
+            TARGET=(-project "$PROJECT")
+          fi
+          echo "Using: ${TARGET[@]}"
+
           xcodebuild clean test \
-            -workspace Pro.xcworkspace \
+            "${TARGET[@]}" \
             -scheme Pro \
             -sdk iphonesimulator \
             -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
