@@ -31,12 +31,18 @@ jobs:
       - name: Install xcpretty
         run: gem install xcpretty
 
+      - name: Install CocoaPods dependencies
+        run: pod install
+
+      - name: List schemes
+        run: xcodebuild -list -workspace "Pocket Contacts Pro.xcworkspace"
+
       - name: Build & Test
         run: |
           set -o pipefail
           xcodebuild clean test \
-            -workspace Pro.xcworkspace \
-            -scheme Pro \
+            -workspace "Pocket Contacts Pro.xcworkspace" \
+            -scheme "Pocket Contacts Pro" \
             -sdk iphonesimulator \
             -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             CODE_SIGNING_ALLOWED=NO \
