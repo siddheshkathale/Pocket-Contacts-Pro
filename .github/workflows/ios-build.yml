@@ -2,9 +2,9 @@ name: iOS Build & Test
 
 on:
   push:
-    branches: [main]
+    branches: [macos-26]
   pull_request:
-    branches: [main]
+    branches: [macos-26]
   workflow_dispatch:
 
 concurrency:
