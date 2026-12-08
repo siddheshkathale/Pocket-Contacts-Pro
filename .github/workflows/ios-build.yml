@@ -18,12 +18,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Select Xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '16'
+          xcode-version: latest-stable
 
       - name: Show Xcode version
         run: xcodebuild -version
@@ -37,6 +37,9 @@ jobs:
       - name: List schemes
         run: xcodebuild -list -workspace "Pocket Contacts Pro.xcworkspace"
 
+      - name: List available simulators
+        run: xcrun simctl list devices available
+
       - name: Build & Test
         run: |
           set -o pipefail
@@ -44,6 +47,6 @@ jobs:
             -workspace "Pocket Contacts Pro.xcworkspace" \
             -scheme "Pocket Contacts Pro" \
             -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             CODE_SIGNING_ALLOWED=NO \
             | xcpretty
